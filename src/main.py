@@ -35,7 +35,9 @@ min_live_buffer = float(os.environ.get('MIN_LIVE_BUFFER', '1'))
 always_transcode = (os.environ.get('ALWAYS_TRANSCODE', 'False')).lower() == 'true'
 disable_transcoding = os.environ.get('DISABLE_TRANSCODING', 'False').lower() == 'true'
 max_processes = int(os.environ.get('MAX_PROCESSES', '5'))
-autoskip_sb_segments = [seg for seg in (os.environ.get('AUTOSKIP_SB_SEGMENTS') or '').split(',') if seg != '']
+# SponsorBlock auto-skip: on by default for ads and self-promotion. Set AUTOSKIP_SB_SEGMENTS= (empty) to turn it off.
+_sb_env = os.environ.get('AUTOSKIP_SB_SEGMENTS')
+autoskip_sb_segments = [seg.strip() for seg in (_sb_env if _sb_env is not None else 'sponsor,selfpromo,interaction').split(',') if seg.strip()]
 cookies_only_on_failure = (os.environ.get('COOKIES_ONLY_ON_FAILURE', 'True')).lower() == 'true'
 amoled_bg = os.environ.get('AMOLED_BG', 'False').lower() == 'true'
 playlist_support = os.environ.get('PLAYLIST_SUPPORT', 'True').lower() == 'true'
