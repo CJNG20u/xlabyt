@@ -124,6 +124,16 @@ The "No cookies.txt found" note in the side menu disappears and Home shows your 
 
 ---
 
+## TV mode (D-pad / remote)
+
+Open xlab-yt on a TV or HTPC and drive it with the arrow keys, a keyboard or a remote that sends key presses:
+
+- Visit `http://your-server:port/?tv=1` once. The browser remembers it; `?tv=0` turns it off.
+- Arrow keys move a big blue focus ring between cards, buttons and links. **Enter** opens or activates.
+- **Backspace**, **Escape** or the remote's Back key closes the menu or settings first, then goes back a page.
+- On the video player, Left/Right seek and Up/Down keep their normal player behaviour. In Shorts, Up/Down switch videos.
+- Pointer is hidden in TV mode. For a big screen, zoom the browser (Ctrl +) to 125-150%.
+
 ## Install on your Phone (PWA)
 
 Phones only install web apps over **HTTPS**, so open xlab-yt through your reverse-proxy hostname.

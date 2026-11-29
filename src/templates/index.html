@@ -139,5 +139,6 @@
             if (typeof navigator.serviceWorker !== 'undefined')
                 navigator.serviceWorker.register("/sw.js", { scope: '/' })
         </script>
+    <script src="{{ url_for('static', filename='tv-nav.js') }}" defer></script>
     </body>
 </html>

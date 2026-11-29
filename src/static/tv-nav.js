@@ -1,0 +1,138 @@
+/* xlab-yt TV mode: D-pad / remote navigation.
+ * Enable with /?tv=1 (remembered in this browser), disable with /?tv=0.
+ * Arrows move focus spatially, Enter activates, Backspace/Escape goes back. */
+(() => {
+    'use strict';
+    const KEY = 'xlabyt.tv';
+    const q = new URLSearchParams(location.search).get('tv');
+    try {
+        if (q === '1') localStorage.setItem(KEY, '1');
+        else if (q === '0') localStorage.removeItem(KEY);
+    } catch {}
+    let on = q === '1';
+    if (q === null) { try { on = localStorage.getItem(KEY) === '1'; } catch {} }
+    if (!on) return;
+
+    document.documentElement.classList.add('tv-mode');
+    const css = document.createElement('style');
+    css.textContent = `
+html.tv-mode{scroll-behavior:smooth}
+html.tv-mode :focus{outline:none}
+html.tv-mode :focus-visible,html.tv-mode .tv-focus{outline:4px solid #3ea6ff!important;outline-offset:3px;border-radius:10px;
+  box-shadow:0 0 0 8px rgba(62,166,255,.25);position:relative;z-index:5}
+html.tv-mode .card:focus-visible,html.tv-mode .tv-focus{transform:scale(1.04);transition:transform .12s}
+html.tv-mode,html.tv-mode *{cursor:none!important}`;
+    document.head.appendChild(css);
+
+    const SEL = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),' +
+        'textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),[data-play],summary';
+    const isText = el => el && (el.tagName === 'TEXTAREA' ||
+        (el.tagName === 'INPUT' && /^(text|search|url|email|password|number|)$/.test(el.type)));
+    const inPlayer = el => !!(el && el.closest && el.closest('#player-container,video-player,media-controller,#shorts'));
+
+    // Cards that are <div data-play> are not focusable by default.
+    const prep = root => (root.querySelectorAll ? root : document).querySelectorAll('.card[data-play]:not([tabindex])')
+        .forEach(c => c.setAttribute('tabindex', '0'));
+    new MutationObserver(() => prep(document)).observe(document.documentElement, {childList: true, subtree: true});
+    prep(document);
+
+    const visible = el => {
+        const r = el.getBoundingClientRect();
+        if (r.width < 4 || r.height < 4) return false;
+        const s = getComputedStyle(el);
+        return s.visibility !== 'hidden' && s.display !== 'none' && !el.closest('[hidden],[inert]');
+    };
+    function scope() {
+        const sheet = document.querySelector('.sheet-bg,dialog[open],[role=dialog]');
+        if (sheet) return sheet;
+        if (document.body.classList.contains('nav-open')) return document.querySelector('nav') || document;
+        return document;
+    }
+    const candidates = () => [...scope().querySelectorAll(SEL)].filter(el => {
+        if (!visible(el)) return false;
+        // Prefer the outer card for thumb + title anchors: keep only the first link inside a data-play card.
+        const card = el.closest('.card[data-play]');
+        return !(card && card !== el);
+    });
+
+    function pick(from, dir) {
+        const fr = from.getBoundingClientRect();
+        const fx = fr.left + fr.width / 2, fy = fr.top + fr.height / 2;
+        let best = null, bestScore = Infinity;
+        for (const el of candidates()) {
+            if (el === from || from.contains(el) || el.contains(from)) continue;
+            const r = el.getBoundingClientRect();
+            const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+            let main, cross, overlap;
+            if (dir === 'ArrowRight') { main = r.left - fr.right; cross = Math.abs(cy - fy); overlap = Math.min(fr.bottom, r.bottom) - Math.max(fr.top, r.top); if (cx <= fx) continue; }
+            else if (dir === 'ArrowLeft') { main = fr.left - r.right; cross = Math.abs(cy - fy); overlap = Math.min(fr.bottom, r.bottom) - Math.max(fr.top, r.top); if (cx >= fx) continue; }
+            else if (dir === 'ArrowDown') { main = r.top - fr.bottom; cross = Math.abs(cx - fx); overlap = Math.min(fr.right, r.right) - Math.max(fr.left, r.left); if (cy <= fy) continue; }
+            else { main = fr.top - r.bottom; cross = Math.abs(cx - fx); overlap = Math.min(fr.right, r.right) - Math.max(fr.left, r.left); if (cy >= fy) continue; }
+            main = Math.max(main, 0);
+            const score = main + cross * 2 + (overlap > 0 ? 0 : 400);
+            if (score < bestScore) { bestScore = score; best = el; }
+        }
+        return best;
+    }
+
+    function focusEl(el) {
+        el.focus({preventScroll: true});
+        el.scrollIntoView({block: 'center', inline: 'center', behavior: 'smooth'});
+    }
+    function firstFocus() {
+        const root = scope();
+        const pref = root === document ? (document.querySelector('main') || document) : root;
+        const list = [...pref.querySelectorAll(SEL)].filter(visible);
+        const el = list.find(e => e.closest('.card,.yt-rel')) || list[0] || candidates()[0];
+        if (el) focusEl(el);
+        return !!el;
+    }
+
+    function goBack() {
+        const sheet = document.querySelector('.sheet-bg');
+        if (sheet) { (sheet.querySelector('[data-close]') || sheet).click(); if (document.body.contains(sheet)) sheet.remove(); return; }
+        if (document.body.classList.contains('nav-open')) { document.body.classList.remove('nav-open'); return; }
+        if (typeof window.xlabBack === 'function') window.xlabBack();
+        else if (history.length > 1) history.back();
+    }
+
+    const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+    document.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.altKey || e.metaKey) return;
+        const t = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+
+        if (e.key === 'Escape' || e.key === 'BrowserBack' || (e.key === 'Backspace' && !isText(t))) {
+            if (t && isText(t) && e.key === 'Escape') { t.blur(); e.preventDefault(); return; }
+            e.preventDefault(); goBack(); return;
+        }
+        if (e.key === 'Enter' && t && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(t.tagName) && t.matches('.card,[data-play]')) {
+            e.preventDefault(); e.stopPropagation(); t.click(); return;
+        }
+        if (!ARROWS.includes(e.key) || e.shiftKey) return;
+
+        // Let the player and the Shorts viewer keep their own arrow handling.
+        if (inPlayer(t)) {
+            if (e.key === 'ArrowUp' && t.closest('#player-container,video-player') && !t.closest('media-controller')) { /* fall through to leave player */ }
+            else return;
+        }
+        if (isText(t)) {
+            const horiz = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
+            if (horiz) {
+                const atStart = t.selectionStart === 0 && t.selectionEnd === 0, atEnd = t.selectionStart === t.value.length;
+                if (!((e.key === 'ArrowLeft' && atStart) || (e.key === 'ArrowRight' && atEnd))) return;
+            }
+        }
+        if (t && t.tagName === 'SELECT' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) return;
+        if (t && t.type === 'range') { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') return; }
+
+        e.preventDefault(); e.stopPropagation();
+        document.querySelectorAll('.tv-focus').forEach(n => n.classList.remove('tv-focus'));
+        if (!t || !visible(t)) { firstFocus(); return; }
+        const next = pick(t, e.key);
+        if (next) focusEl(next);
+        else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') window.scrollBy({top: e.key === 'ArrowDown' ? 300 : -300, behavior: 'smooth'});
+    }, true);
+
+    // Focus something sensible once the page has content, so the first arrow press is visible.
+    addEventListener('load', () => setTimeout(() => { if (!document.activeElement || document.activeElement === document.body) firstFocus(); }, 600));
+})();
