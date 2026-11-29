@@ -110,6 +110,29 @@ html.tv-mode,html.tv-mode *{cursor:none!important}`;
         return !!el;
     }
 
+    let lastExitBack = 0, toastEl = null;
+    function tvToast(msg, ms = 2500) {
+        if (!toastEl) {
+            toastEl = document.createElement('div');
+            toastEl.style.cssText = 'position:fixed;left:50%;bottom:48px;transform:translateX(-50%);z-index:99998;background:#000d;color:#fff;font:600 22px sans-serif;padding:14px 28px;border-radius:12px;display:none';
+            document.body.appendChild(toastEl);
+        }
+        toastEl.textContent = msg; toastEl.style.display = 'block';
+        clearTimeout(toastEl._t); toastEl._t = setTimeout(() => { toastEl.style.display = 'none'; }, ms);
+    }
+    function exitOnDoubleBack() {
+        const now = Date.now();
+        if (now - lastExitBack < 2500) {
+            lastExitBack = 0;
+            tvToast('Closing...', 1500);
+            window.close();
+            // Browsers only let a page close its own window in some cases (app/PWA windows, tabs opened by a script).
+            setTimeout(() => tvToast("This browser won't let the page close itself. Use Alt+F4, or open xlab-yt as an installed app / --app window.", 6000), 500);
+        } else {
+            lastExitBack = now;
+            tvToast('Press Back again to exit');
+        }
+    }
     function goBack() {
         // Full screen: Back only leaves full screen, it does not change the page.
         const fs = document.fullscreenElement || document.webkitFullscreenElement;
@@ -130,6 +153,9 @@ html.tv-mode,html.tv-mode *{cursor:none!important}`;
         const sheet = document.querySelector('.sheet-bg');
         if (sheet) { (sheet.querySelector('[data-close]') || sheet).click(); if (document.body.contains(sheet)) sheet.remove(); return; }
         if (document.body.classList.contains('nav-open')) { document.body.classList.remove('nav-open'); return; }
+        // Home page: Back twice closes the browser window.
+        const h = location.hash;
+        if (location.pathname === '/' && (!h || h === '#' || h === '#/' || h === '#/home')) return exitOnDoubleBack();
         if (typeof window.xlabBack === 'function') window.xlabBack();
         else if (history.length > 1) history.back();
     }
