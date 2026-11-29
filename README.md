@@ -148,6 +148,8 @@ Use xlab-yt on a TV or HTPC (for example Linux with Plasma Bigscreen) with just 
 
 **Back steps out one level at a time:** leave full screen, close an open player menu, close the keyboard, close the settings sheet or side menu, then (on a video page) return to the player, and only then go to the previous page.
 
+**Exit:** on the Home page, press Back twice to close the browser window (the first press shows "Press Back again to exit"). Browsers only let a page close its own window in some cases, so this works best when xlab-yt runs as an installed app or a `--app` window, for example `chromium --app="https://your-server/?tv=1"`. In a normal tab it shows a hint to use Alt+F4.
+
 **Tips**
 
 - The mouse pointer is hidden in TV mode.
