@@ -106,7 +106,10 @@ html.tv-mode,html.tv-mode *{cursor:none!important}`;
             e.preventDefault(); goBack(); return;
         }
         if (e.key === 'Enter' && t && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(t.tagName) && t.matches('.card,[data-play]')) {
-            e.preventDefault(); e.stopPropagation(); t.click(); return;
+            e.preventDefault(); e.stopPropagation();
+            // Cards navigate through their inner link (thumbnail first), not the card div itself.
+            const link = t.querySelector('a.thumb[href],a[href]');
+            (link || t).click(); return;
         }
         if (!ARROWS.includes(e.key) || e.shiftKey) return;
 
