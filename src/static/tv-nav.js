@@ -28,14 +28,33 @@ html.tv-mode,html.tv-mode *{cursor:none!important}`;
         'textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),[data-play],summary';
     const isText = el => el && (el.tagName === 'TEXTAREA' ||
         (el.tagName === 'INPUT' && /^(text|search|url|email|password|number|)$/.test(el.type)));
+    // A text box only opens the on-screen keyboard (and captures the arrows) after OK is pressed on it.
+    const typing = el => isText(el) && el.dataset.tvTyping === '1';
+    const textBoxes = () => document.querySelectorAll('input:not([data-tv-im]),textarea:not([data-tv-im])').forEach(i => {
+        if (!isText(i)) return;
+        i.dataset.tvIm = i.getAttribute('inputmode') || '-';
+        i.setAttribute('inputmode', 'none');
+    });
+    let busy = false;
+    document.addEventListener('focusout', e => {
+        const i = e.target;
+        if (!busy && i && i.dataset && i.dataset.tvIm && i.dataset.tvTyping) { delete i.dataset.tvTyping; i.setAttribute('inputmode', 'none'); }
+    }, true);
+    function startTyping(i) {
+        const im = i.dataset.tvIm;
+        if (im && im !== '-' && im !== 'none') i.setAttribute('inputmode', im); else i.setAttribute('inputmode', i.type === 'search' ? 'search' : 'text');
+        i.dataset.tvTyping = '1';
+        busy = true; i.blur(); i.focus(); busy = false;   // re-focus so the keyboard opens now
+        i.dataset.tvTyping = '1';
+    }
     const isSurface = el => !!el && (el.id === 'player-container' || el.id === 'videoPlayer' || el.tagName === 'VIDEO');
     const inPlayer = el => !!(el && el.closest && el.closest('#player-container,video-player,media-controller,#shorts'));
 
     // Cards that are <div data-play> are not focusable by default.
     const prep = root => (root.querySelectorAll ? root : document).querySelectorAll('.card[data-play]:not([tabindex])')
         .forEach(c => c.setAttribute('tabindex', '0'));
-    new MutationObserver(() => prep(document)).observe(document.documentElement, {childList: true, subtree: true});
-    prep(document);
+    new MutationObserver(() => { prep(document); textBoxes(); }).observe(document.documentElement, {childList: true, subtree: true});
+    prep(document); textBoxes();
 
     const visible = el => {
         const r = el.getBoundingClientRect();
@@ -95,6 +114,19 @@ html.tv-mode,html.tv-mode *{cursor:none!important}`;
         // Full screen: Back only leaves full screen, it does not change the page.
         const fs = document.fullscreenElement || document.webkitFullscreenElement;
         if (fs) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+        // Close any open player menu / popup first.
+        const a = document.activeElement;
+        const pop = a && a.closest && a.closest('media-popover,media-menu-content,#expandable-content,#playlist-popup,[popover]');
+        if (pop) {
+            try { if (pop.hidePopover) pop.hidePopover(); } catch {}
+            a.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', code: 'Escape', bubbles: true, composed: true}));
+            const pc = document.getElementById('player-container');
+            if (pc) focusEl(pc);
+            return;
+        }
+        // Watch page: Back from the buttons / related list / comments returns to the player first.
+        const pcx = document.getElementById('player-container');
+        if (pcx && document.body.classList.contains('yt-watch') && a && a !== document.body && !isSurface(a) && !pcx.contains(a)) { focusEl(pcx); window.scrollTo({top: 0, behavior: 'smooth'}); return; }
         const sheet = document.querySelector('.sheet-bg');
         if (sheet) { (sheet.querySelector('[data-close]') || sheet).click(); if (document.body.contains(sheet)) sheet.remove(); return; }
         if (document.body.classList.contains('nav-open')) { document.body.classList.remove('nav-open'); return; }
@@ -109,8 +141,11 @@ html.tv-mode,html.tv-mode *{cursor:none!important}`;
         if (e.ctrlKey || e.altKey || e.metaKey) return;
         const t = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
 
-        if (e.key === 'Escape' || e.key === 'BrowserBack' || (e.key === 'Backspace' && !isText(t))) {
-            if (t && isText(t) && e.key === 'Escape') { t.blur(); e.preventDefault(); return; }
+        // OK on a text box starts typing (opens the keyboard).
+        if (e.key === 'Enter' && t && isText(t) && !typing(t)) { e.preventDefault(); e.stopPropagation(); startTyping(t); return; }
+        if (e.key === 'Escape' || e.key === 'BrowserBack' || (e.key === 'Backspace' && !typing(t))) {
+            // Back while typing only closes the keyboard; it never leaves the page.
+            if (typing(t)) { delete t.dataset.tvTyping; t.setAttribute('inputmode', 'none'); t.blur(); t.focus(); e.preventDefault(); return; }
             e.preventDefault(); goBack(); return;
         }
         if ((e.key === 'Enter' || e.code === 'NumpadEnter' || e.key === 'Select' || e.key === 'OK') && isSurface(t)) {
@@ -129,7 +164,7 @@ html.tv-mode,html.tv-mode *{cursor:none!important}`;
         if (t && t.closest('#shorts')) return;
         // Time/volume sliders keep Left/Right; the bare player surface seeks with Left/Right.
         if (t && /^(Left|Right)$/.test(e.key.slice(5)) && (t.closest('media-time-slider,media-volume-slider,[role=slider]') || isSurface(t))) return;
-        if (isText(t)) {
+        if (typing(t)) {
             const horiz = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
             if (horiz) {
                 const atStart = t.selectionStart === 0 && t.selectionEnd === 0, atEnd = t.selectionStart === t.value.length;

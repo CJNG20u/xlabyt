@@ -132,6 +132,8 @@ Open xlab-yt on a TV or HTPC and drive it with the arrow keys, a keyboard or a r
 - Arrow keys move a big blue focus ring between cards, buttons and links. **Enter** opens or activates.
 - **Backspace**, **Escape** or the remote's Back key closes the menu or settings first, then goes back a page.
 - On the video player, Left/Right seek and Up/Down keep their normal player behaviour. In Shorts, Up/Down switch videos.
+- Pressing OK on the search box starts typing (and opens the on-screen keyboard); Back closes the keyboard without leaving the page.
+- Back steps out one level at a time: full screen, open menu, search typing, then (on a video page) back to the player, and only then to the previous page.
 - Pointer is hidden in TV mode. For a big screen, zoom the browser (Ctrl +) to 125-150%.
 
 ## Install on your Phone (PWA)
