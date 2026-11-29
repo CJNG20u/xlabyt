@@ -44,7 +44,7 @@ html.tv-mode,html.tv-mode *{cursor:none!important}`;
         return s.visibility !== 'hidden' && s.display !== 'none' && !el.closest('[hidden],[inert]');
     };
     function scope() {
-        const sheet = document.querySelector('.sheet-bg,dialog[open],[role=dialog]');
+        const sheet = [...document.querySelectorAll('.sheet-bg,dialog[open],[role=dialog]')].find(visible);
         if (sheet) return sheet;
         if (document.body.classList.contains('nav-open')) return document.querySelector('nav') || document;
         return document;
@@ -82,6 +82,8 @@ html.tv-mode,html.tv-mode *{cursor:none!important}`;
     }
     function firstFocus() {
         const root = scope();
+        const pc = root === document && document.getElementById('player-container');
+        if (pc && visible(pc)) { if (!pc.hasAttribute('tabindex')) pc.setAttribute('tabindex', '0'); focusEl(pc); return true; }
         const pref = root === document ? (document.querySelector('main') || document) : root;
         const list = [...pref.querySelectorAll(SEL)].filter(visible);
         const el = list.find(e => e.closest('.card,.yt-rel')) || list[0] || candidates()[0];
@@ -100,7 +102,7 @@ html.tv-mode,html.tv-mode *{cursor:none!important}`;
     const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
     const dbg = new URLSearchParams(location.search).get('tvdebug') === '1' ? document.body.appendChild(Object.assign(document.createElement('div'), {style: 'position:fixed;left:8px;bottom:8px;z-index:99999;background:#000c;color:#0f0;font:16px monospace;padding:8px;max-width:90vw'})) : null;
     window.addEventListener('keydown', e => {
-        if (dbg) dbg.textContent = 'key=' + e.key + ' code=' + e.code + ' focus=' + (document.activeElement ? document.activeElement.tagName + '.' + document.activeElement.className : 'none');
+        if (dbg) { const d = () => document.activeElement ? document.activeElement.tagName + '#' + document.activeElement.id + '.' + document.activeElement.className : 'none'; dbg.textContent = 'key=' + e.key + ' before=' + d(); setTimeout(() => { dbg.textContent += ' after=' + d() + ' cands=' + candidates().length + ' scope=' + (scope() === document ? 'doc' : scope().tagName); }, 150); }
         if (e.ctrlKey || e.altKey || e.metaKey) return;
         const t = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
 
