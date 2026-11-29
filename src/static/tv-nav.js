@@ -28,6 +28,7 @@ html.tv-mode,html.tv-mode *{cursor:none!important}`;
         'textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),[data-play],summary';
     const isText = el => el && (el.tagName === 'TEXTAREA' ||
         (el.tagName === 'INPUT' && /^(text|search|url|email|password|number|)$/.test(el.type)));
+    const isSurface = el => !!el && (el.id === 'player-container' || el.id === 'videoPlayer' || el.tagName === 'VIDEO');
     const inPlayer = el => !!(el && el.closest && el.closest('#player-container,video-player,media-controller,#shorts'));
 
     // Cards that are <div data-play> are not focusable by default.
@@ -107,6 +108,10 @@ html.tv-mode,html.tv-mode *{cursor:none!important}`;
             if (t && isText(t) && e.key === 'Escape') { t.blur(); e.preventDefault(); return; }
             e.preventDefault(); goBack(); return;
         }
+        if ((e.key === 'Enter' || e.code === 'NumpadEnter' || e.key === 'Select' || e.key === 'OK') && isSurface(t)) {
+            const v = document.querySelector('#videoPlayer') || document.querySelector('video');
+            if (v && typeof v.play === 'function') { e.preventDefault(); e.stopPropagation(); if (v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause(); return; }
+        }
         if ((e.key === 'Enter' || e.code === 'NumpadEnter' || e.key === 'Select' || e.key === 'OK' || e.key === 'MediaPlay') && t && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(t.tagName) && t.matches('.card,[data-play]')) {
             e.preventDefault(); e.stopPropagation();
             // Cards navigate through their inner link (thumbnail first), not the card div itself.
@@ -115,11 +120,10 @@ html.tv-mode,html.tv-mode *{cursor:none!important}`;
         }
         if (!ARROWS.includes(e.key) || e.shiftKey) return;
 
-        // Let the player and the Shorts viewer keep their own arrow handling.
-        if (inPlayer(t)) {
-            if (e.key === 'ArrowUp' && t.closest('#player-container,video-player') && !t.closest('media-controller')) { /* fall through to leave player */ }
-            else return;
-        }
+        // Shorts viewer keeps its own Up/Down (and Left/Right).
+        if (t && t.closest('#shorts')) return;
+        // Time/volume sliders keep Left/Right; the bare player surface seeks with Left/Right.
+        if (t && /^(Left|Right)$/.test(e.key.slice(5)) && (t.closest('media-time-slider,media-volume-slider,[role=slider]') || isSurface(t))) return;
         if (isText(t)) {
             const horiz = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
             if (horiz) {
