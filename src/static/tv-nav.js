@@ -92,6 +92,9 @@ html.tv-mode,html.tv-mode *{cursor:none!important}`;
     }
 
     function goBack() {
+        // Full screen: Back only leaves full screen, it does not change the page.
+        const fs = document.fullscreenElement || document.webkitFullscreenElement;
+        if (fs) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
         const sheet = document.querySelector('.sheet-bg');
         if (sheet) { (sheet.querySelector('[data-close]') || sheet).click(); if (document.body.contains(sheet)) sheet.remove(); return; }
         if (document.body.classList.contains('nav-open')) { document.body.classList.remove('nav-open'); return; }
