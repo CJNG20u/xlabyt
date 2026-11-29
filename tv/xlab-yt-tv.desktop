@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=xlab-yt TV
+Comment=xlab-yt in TV mode (D-pad / remote friendly)
+# Change the address to your own server. ?tv=1 turns on TV mode.
+Exec=flatpak run com.google.Chrome --app=https://YOUR-SERVER/?tv=1
+Icon=com.google.Chrome
+Terminal=false
+Categories=AudioVideo;Video;
+StartupWMClass=chrome
