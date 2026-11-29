@@ -97,7 +97,9 @@ html.tv-mode,html.tv-mode *{cursor:none!important}`;
     }
 
     const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+    const dbg = new URLSearchParams(location.search).get('tvdebug') === '1' ? document.body.appendChild(Object.assign(document.createElement('div'), {style: 'position:fixed;left:8px;bottom:8px;z-index:99999;background:#000c;color:#0f0;font:16px monospace;padding:8px;max-width:90vw'})) : null;
     document.addEventListener('keydown', e => {
+        if (dbg) dbg.textContent = 'key=' + e.key + ' code=' + e.code + ' focus=' + (document.activeElement ? document.activeElement.tagName + '.' + document.activeElement.className : 'none');
         if (e.ctrlKey || e.altKey || e.metaKey) return;
         const t = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
 
@@ -105,7 +107,7 @@ html.tv-mode,html.tv-mode *{cursor:none!important}`;
             if (t && isText(t) && e.key === 'Escape') { t.blur(); e.preventDefault(); return; }
             e.preventDefault(); goBack(); return;
         }
-        if (e.key === 'Enter' && t && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(t.tagName) && t.matches('.card,[data-play]')) {
+        if ((e.key === 'Enter' || e.code === 'NumpadEnter' || e.key === 'Select' || e.key === 'OK' || e.key === 'MediaPlay') && t && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(t.tagName) && t.matches('.card,[data-play]')) {
             e.preventDefault(); e.stopPropagation();
             // Cards navigate through their inner link (thumbnail first), not the card div itself.
             const link = t.querySelector('a.thumb[href],a[href]');
