@@ -99,7 +99,7 @@ html.tv-mode,html.tv-mode *{cursor:none!important}`;
 
     const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
     const dbg = new URLSearchParams(location.search).get('tvdebug') === '1' ? document.body.appendChild(Object.assign(document.createElement('div'), {style: 'position:fixed;left:8px;bottom:8px;z-index:99999;background:#000c;color:#0f0;font:16px monospace;padding:8px;max-width:90vw'})) : null;
-    document.addEventListener('keydown', e => {
+    window.addEventListener('keydown', e => {
         if (dbg) dbg.textContent = 'key=' + e.key + ' code=' + e.code + ' focus=' + (document.activeElement ? document.activeElement.tagName + '.' + document.activeElement.className : 'none');
         if (e.ctrlKey || e.altKey || e.metaKey) return;
         const t = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;

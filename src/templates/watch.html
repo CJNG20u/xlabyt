@@ -49,6 +49,7 @@
         <meta name="twitter:player:stream:content_type" content="video/mp4">
         <meta name="twitter:player:width" content="{{ video_width }}">
         <meta name="twitter:player:height" content="{{ video_height }}">
+    <script src="{{ url_for('static', filename='tv-nav.js') }}?v=5" defer></script>
     </head>
     <body class="yt-watch">
 
@@ -205,6 +206,5 @@
             }
             toggleAmoled({{'true' if amoled_bg else 'false'}});
         </script>
-    <script src="{{ url_for('static', filename='tv-nav.js') }}?v=4" defer></script>
     </body>
 </html>
