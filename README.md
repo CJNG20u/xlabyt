@@ -45,6 +45,7 @@ The YouTube app and website are built around ads, autoplay rabbit holes and feat
 - **Player**: Quality switching, livestreams, subtitles, chapters, seek previews, SponsorBlock auto-skip, loop, picture-in-picture, background playback and downloads.
 - **Installable Mobile & Desktop PWA**: Home-screen app for Android, iOS/iPadOS and desktop, with notch-safe layout, a back button in standalone mode, and **Share → xlab-yt** from the YouTube app on Android.
 - **Fast Start Engine**: The xlab-player resolve engine: YouTube links are resolved with the `android_vr` client and a cached `visitor_data` token (no JavaScript challenge solving), with automatic fallback to standard yt-dlp. Videos are resolved ahead of time while they're on screen (Home, search, channels, Up next) through a background queue, so tapping one starts playback immediately; taps and hovers jump the queue.
+- **TV Mode (D-pad / remote)**: Open `/?tv=1` on a TV or HTPC to drive the whole app with the arrow keys, OK and Back: a big focus ring, spatial navigation between cards and buttons, OK plays/pauses, Left/Right seek, an on-screen keyboard only when you press OK on the search box, and Back that steps out one level at a time (full screen, menus, keyboard, player, then previous page). It only switches on for browsers that opened `?tv=1`, so phone and desktop are untouched. See [TV mode](#tv-mode-d-pad--remote).
 - **Any yt-dlp Site**: Besides YouTube, paste a link from any site yt-dlp supports and play it in the same player.
 
 ---
@@ -126,15 +127,33 @@ The "No cookies.txt found" note in the side menu disappears and Home shows your 
 
 ## TV mode (D-pad / remote)
 
-Open xlab-yt on a TV or HTPC and drive it with the arrow keys, a keyboard or a remote that sends key presses:
+Use xlab-yt on a TV or HTPC (for example Linux with Plasma Bigscreen) with just the arrow keys, OK and Back, from a keyboard or a remote that sends key presses.
 
-- Visit `http://your-server:port/?tv=1` once. The browser remembers it; `?tv=0` turns it off.
-- Arrow keys move a big blue focus ring between cards, buttons and links. **Enter** opens or activates.
-- **Backspace**, **Escape** or the remote's Back key closes the menu or settings first, then goes back a page.
-- On the video player, Left/Right seek and Up/Down keep their normal player behaviour. In Shorts, Up/Down switch videos.
-- Pressing OK on the search box starts typing (and opens the on-screen keyboard); Back closes the keyboard without leaving the page.
-- Back steps out one level at a time: full screen, open menu, search typing, then (on a video page) back to the player, and only then to the previous page.
-- Pointer is hidden in TV mode. For a big screen, zoom the browser (Ctrl +) to 125-150%.
+**Turn it on / off**
+
+- Open `https://your-server/?tv=1` once. The browser remembers it for that address. `?tv=0` turns it off.
+- It is per browser, so your phone and PC stay normal. If you open the app at a different address on the TV, visit `?tv=1` there once too.
+- Add `&tvdebug=1` to see the last key pressed and what is focused, handy if a remote sends unusual keys.
+
+**Controls**
+
+| Key | What it does |
+|---|---|
+| Arrow keys | Move the big blue focus ring between cards, buttons and links |
+| OK / Enter | Open a video, press a button, play/pause when the video is focused |
+| Left / Right on the video | Seek (also on the time and volume sliders) |
+| Up / Down on the video | Leave the player for the buttons, Up next list and comments |
+| OK on the search box | Start typing and open the on-screen keyboard |
+| Back / Backspace / Escape | Step out one level (see below) |
+
+**Back steps out one level at a time:** leave full screen, close an open player menu, close the keyboard, close the settings sheet or side menu, then (on a video page) return to the player, and only then go to the previous page.
+
+**Tips**
+
+- The mouse pointer is hidden in TV mode.
+- Zoom the browser (Ctrl +) to 125-150% for a big screen.
+- Behind mTLS, the TV browser needs your client certificate. If the page seems stuck on first load, check for a password prompt that unlocks it (for example KDE Wallet).
+- After an update, if the TV seems to run the old behaviour, hard-refresh (Ctrl+Shift+R) once.
 
 ## Install on your Phone (PWA)
 
